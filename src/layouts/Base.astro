@@ -9,7 +9,7 @@ interface Props { lang: Locale; t: Messages }
 const { lang, t } = Astro.props;
 
 const canonical = getAbsoluteLocaleUrl(lang);
-const ogImage = new URL(withBase('img/screenshot.jpg'), Astro.site).href;
+const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
 ---
 <!doctype html>
 <html lang={lang}>
