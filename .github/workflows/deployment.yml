@@ -170,10 +170,6 @@ jobs:
             rm -f vscode-web/_redirects
           fi
 
-          # Bootstrap is served from the domain root.
-          mkdir -p vscode-web/vendor/bootstrap
-          cp -R node_modules/bootstrap/dist vscode-web/vendor/bootstrap/
-
           # Verify output.
           test -s vscode-web/index.html
           test -s vscode-web/app/index.html
