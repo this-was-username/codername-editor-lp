@@ -1,0 +1,199 @@
+
+name: Deploy LP + web editor
+
+on:
+  push:
+  repository_dispatch:
+    types: [editor-built]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROD_BRANCH: custom
+
+concurrency:
+  group: deploy-${{ github.event.client_payload.branch || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.EDITOR_READ_TOKEN }}
+      EDITOR_REPO: ${{ vars.EDITOR_REPO }}
+      TARGET_BRANCH: ${{ github.event.client_payload.branch || github.ref_name }}
+      TARGET_SHA: ${{ github.event.client_payload.sha || github.sha }}
+
+    steps:
+      - name: Verify configuration
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID(secret)"
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN(secret)"
+          [ -n "$CLOUDFLARE_PAGES_PROJECT" ] || missing="$missing CLOUDFLARE_PAGES_PROJECT(var)"
+          [ -n "$EDITOR_REPO" ] || missing="$missing EDITOR_REPO(var)"
+          [ -n "$GH_TOKEN" ] || missing="$missing EDITOR_READ_TOKEN(secret)"
+
+          if [ -n "$missing" ]; then
+            echo "::error::Missing:$missing"
+            exit 1
+          fi
+
+      - name: Check out LP source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Find editor build
+        id: editor
+        env:
+          ARTIFACT_ID: ${{ github.event.client_payload.artifact_id }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$ARTIFACT_ID" ]; then
+            ARTIFACT_ID=$(gh api "repos/$EDITOR_REPO/actions/artifacts?name=vscode-web&per_page=100" \
+              --jq "[.artifacts[] | select(.expired == false and .workflow_run.head_branch == \"$PROD_BRANCH\")] | .[0].id // empty")
+          fi
+
+          if [ -z "$ARTIFACT_ID" ]; then
+            echo "::error::No editor build found for branch '$PROD_BRANCH'."
+            exit 1
+          fi
+
+          echo "Using editor artifact $ARTIFACT_ID"
+          echo "id=$ARTIFACT_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download editor build
+        run: |
+          set -euo pipefail
+
+          gh api "repos/$EDITOR_REPO/actions/artifacts/${{ steps.editor.outputs.id }}/zip" > editor.zip
+          unzip -q editor.zip
+          tar -xzf vscode-web.tgz
+          test -d vscode-web
+
+      - name: Install LP dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build LP
+        run: npm run build
+
+      - name: Assemble LP and editor
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Keep the editor build separately.
+          mv vscode-web editor-dist
+
+          # Create the final Cloudflare Pages output.
+          mkdir -p vscode-web
+
+          # LP goes to the domain root (/).
+          cp -R site/. vscode-web/
+
+          # Editor goes to /app/.
+          mkdir -p vscode-web/app
+          cp -R editor-dist/. vscode-web/app/
+
+          # Cloudflare configuration files must be at the output root.
+          rm -f vscode-web/app/_headers
+          rm -f vscode-web/app/_redirects
+
+          # Preserve LP headers and scope editor headers to /app/.
+          HEADERS_TMP="$RUNNER_TEMP/pages-headers"
+          : > "$HEADERS_TMP"
+
+          if [ -f site/_headers ]; then
+            cat site/_headers >> "$HEADERS_TMP"
+          fi
+
+          if [ -f editor-dist/_headers ]; then
+            awk '
+              /^[^[:space:]#]/ {
+                if ($1 ~ /^\// && $1 !~ /^\/app(\/|$)/) {
+                  $1 = "/app" $1
+                }
+                print
+                next
+              }
+              { print }
+            ' editor-dist/_headers >> "$HEADERS_TMP"
+          fi
+
+          if [ -s "$HEADERS_TMP" ]; then
+            mv "$HEADERS_TMP" vscode-web/_headers
+          else
+            rm -f vscode-web/_headers
+          fi
+
+          # Preserve LP redirects and scope editor redirects to /app/.
+          REDIRECTS_TMP="$RUNNER_TEMP/pages-redirects"
+          : > "$REDIRECTS_TMP"
+
+          if [ -f site/_redirects ]; then
+            cat site/_redirects >> "$REDIRECTS_TMP"
+          fi
+
+          if [ -f editor-dist/_redirects ]; then
+            awk '
+              function appPath(path) {
+                if (path ~ /^\/app(\/|$)/) return path
+                return "/app" path
+              }
+
+              NF >= 2 && $1 !~ /^#/ {
+                if ($1 ~ /^\//) $1 = appPath($1)
+                if ($2 ~ /^\//) $2 = appPath($2)
+                print
+                next
+              }
+
+              { print }
+            ' editor-dist/_redirects >> "$REDIRECTS_TMP"
+          fi
+
+          if [ -s "$REDIRECTS_TMP" ]; then
+            mv "$REDIRECTS_TMP" vscode-web/_redirects
+          else
+            rm -f vscode-web/_redirects
+          fi
+
+          # Bootstrap is served from the domain root.
+          mkdir -p vscode-web/vendor/bootstrap
+          cp -R node_modules/bootstrap/dist vscode-web/vendor/bootstrap/
+
+          # Verify output.
+          test -s vscode-web/index.html
+          test -s vscode-web/app/index.html
+
+          COUNT=$(find vscode-web -type f | wc -l)
+
+          echo "LP: /"
+          echo "Editor: /app/"
+          echo "Total files: $COUNT"
+
+          test "$COUNT" -le 20000
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: >-
+            pages deploy vscode-web
+            --commit-hash=${{ env.TARGET_SHA }}
+            --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+            --branch=${{ env.TARGET_BRANCH }}
