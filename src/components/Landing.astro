@@ -1,0 +1,42 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { locales, labels, type Locale } from '../i18n/config';
+import type { Messages } from '../i18n';
+import { withBase } from '../lib/url';
+
+interface Props { lang: Locale; t: Messages }
+const { lang, t } = Astro.props;
+---
+<section class="screen screen-hero" id="top" style={`--hero-image: url(${withBase('img/screenshot.jpg')})`}>
+  <nav class="lang-switch" aria-label="Language">
+    {locales.map((l) => (
+      <a href={getRelativeLocaleUrl(l)} lang={l} hreflang={l} aria-current={l === lang ? 'page' : undefined}>{labels[l]}</a>
+    ))}
+  </nav>
+  <div class="container">
+    <h1 class="hero-title">{t.hero.title}</h1>
+  </div>
+</section>
+
+<section class="screen" id="features">
+  <div class="container">
+    <h2 class="section-title">{t.why.heading}</h2>
+    <div class="features-grid">
+      {t.why.items.map((item) => (
+        <div class="feature">
+          <h3 class="feature-title">{item.title}</h3>
+          {item.lines.map((line) => <p class="muted">{line}</p>)}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="screen screen-status" id="contact">
+  <div class="container">
+    <h2 class="section-title contact-title">{t.contact.heading}</h2>
+    <p class="contact-body">{t.contact.body}</p>
+    <a href="mailto:info@example.com" class="btn btn-accent">{t.contact.button}</a>
+    <p class="contact-footer muted"><small>{t.contact.copyright}</small></p>
+  </div>
+</section>

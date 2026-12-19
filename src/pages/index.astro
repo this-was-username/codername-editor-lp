@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Landing from '../components/Landing.astro';
+import { locales } from '../i18n/config';
+import { getMessages } from '../i18n';
+import { defaultLocale } from '../i18n/config';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const t = getMessages(defaultLocale);
+---
+<Base lang={defaultLocale} t={t}>
+  <Landing lang={defaultLocale} t={t} />
+</Base>
