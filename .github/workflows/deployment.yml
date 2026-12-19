@@ -101,7 +101,7 @@ jobs:
           mkdir -p vscode-web
 
           # LP goes to the domain root (/).
-          cp -R site/. vscode-web/
+          cp -R dist/. vscode-web/
 
           # Editor goes to /app/.
           mkdir -p vscode-web/app
