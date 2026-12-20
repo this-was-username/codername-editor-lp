@@ -1,0 +1,96 @@
+---
+const GTM_ID = 'GTM-MDKM58CM';
+const CLARITY_ID = 'zw1optsf8p';
+---
+
+<div id="consent-banner" hidden role="dialog" aria-label="About cookies">
+  <p>
+    I use cookie to improve my app! Accept or required only?
+  </p>
+  <div class="consent-actions">
+    <button type="button" id="consent-reject">Reject</button>
+    <button type="button" id="consent-accept">Accept</button>
+  </div>
+</div>
+
+<script is:inline define:vars={{ GTM_ID, CLARITY_ID }}>
+  (function () {
+    var KEY = 'consent-v1';
+    var EEA_UK_CH = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'];
+
+    function state(granted) {
+      var v = granted ? 'granted' : 'denied';
+      return { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v };
+    }
+    function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function save(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+
+    window.clarity = window.clarity || function () {
+      (window.clarity.q = window.clarity.q || []).push(arguments);
+    };
+    function clarityConsent(granted) {
+      var v = granted ? 'granted' : 'denied';
+      window.clarity('consentv2', { ad_Storage: v, analytics_Storage: v });
+    }
+
+    var banner = document.getElementById('consent-banner');
+
+    function getCountry() {
+      return new Promise(function (resolve) {
+        var done = false;
+        function finish(v) { if (!done) { done = true; resolve(v); } }
+        setTimeout(function () { finish(''); }, 2000);
+        fetch('/cdn-cgi/trace', { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (t) {
+            var m = /^loc=([A-Z]{2})$/m.exec(t || '');
+            finish(m ? m[1] : '');
+          })
+          .catch(function () { finish(''); });
+      });
+    }
+
+    function start(granted, showBanner) {
+      gtag('consent', 'default', state(granted));
+      clarityConsent(granted);
+
+      dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      var g = document.createElement('script');
+      g.async = true;
+      g.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
+      document.head.appendChild(g);
+
+      var c = document.createElement('script');
+      c.async = true;
+      c.src = 'https://www.clarity.ms/tag/' + CLARITY_ID;
+      document.head.appendChild(c);
+
+      if (showBanner) banner.hidden = false;
+    }
+
+    function choose(granted) {
+      save(KEY, granted ? 'granted' : 'denied');
+      gtag('consent', 'update', state(granted));
+      clarityConsent(granted);
+      banner.hidden = true;
+    }
+    document.getElementById('consent-accept').addEventListener('click', function () { choose(true); });
+    document.getElementById('consent-reject').addEventListener('click', function () { choose(false); });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-consent-open]')) banner.hidden = false;
+    });
+
+    var saved = load(KEY);
+    if (saved) {
+      start(saved === 'granted', false);
+    } else {
+      getCountry().then(function (loc) {
+        var required = !loc || loc === 'XX' || EEA_UK_CH.indexOf(loc) !== -1;
+        start(!required, required);
+      });
+    }
+  })();
+</script>

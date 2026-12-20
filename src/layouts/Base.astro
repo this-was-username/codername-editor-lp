@@ -4,6 +4,7 @@ import { getAbsoluteLocaleUrl } from 'astro:i18n';
 import { locales, defaultLocale, ogLocale, type Locale } from '../i18n/config';
 import type { Messages } from '../i18n';
 import { withBase } from '../lib/url';
+import Consent from '../components/consent.astro';
 
 interface Props { lang: Locale; t: Messages }
 const { lang, t } = Astro.props;
@@ -47,6 +48,7 @@ const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
   </head>
   <body>
     <div id="lp-root">
+      <Consent />
       <slot />
     </div>
   </body>
