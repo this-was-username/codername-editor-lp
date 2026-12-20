@@ -136,6 +136,9 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
     if (!lp) return;
     launching = true;
 
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+
     const btn = tryItNowButton.getBoundingClientRect();
     const cx = btn.left + btn.width / 2;
     const cy = btn.top + btn.height / 2;
@@ -154,9 +157,17 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
     editor.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
     document.body.appendChild(editor);
 
+    const targetY = document.documentElement.scrollHeight - window.innerHeight;
+    if (window.scrollY !== targetY) {
+        window.scrollTo(0, targetY);
+    }
+
     if (getComputedStyle(lp).position === 'static') lp.style.position = 'relative';
     lp.style.zIndex = '1';
     lp.style.pointerEvents = 'none';
+
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
 
     try {
         await mountVSCode(editor);
@@ -165,11 +176,11 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
         editor.remove();
         lp.style.pointerEvents = '';
         document.documentElement.style.overflow = '';
-        launching = false;
         return;
     }
 
-    // Create the hole (r = 0) in the lp, then lift the overlay
+    if (window.scrollY !== scrollY) window.scrollTo(scrollX, scrollY);
+
     const lpRect = lp.getBoundingClientRect();
     const mx = cx - lpRect.left;
     const my = cy - lpRect.top;
@@ -193,5 +204,6 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
 
     lp.style.display = 'none';
     document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
     editor.contentWindow?.focus();
 };
