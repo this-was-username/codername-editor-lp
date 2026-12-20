@@ -136,9 +136,6 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
     if (!lp) return;
     launching = true;
 
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
-
     const btn = tryItNowButton.getBoundingClientRect();
     const cx = btn.left + btn.width / 2;
     const cy = btn.top + btn.height / 2;
@@ -178,8 +175,6 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
         document.documentElement.style.overflow = '';
         return;
     }
-
-    if (window.scrollY !== scrollY) window.scrollTo(scrollX, scrollY);
 
     const lpRect = lp.getBoundingClientRect();
     const mx = cx - lpRect.left;
