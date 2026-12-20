@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Codername Editor",
-    "description": "A VS Code-based editor for Bloxd coding. Split big projects into modules, edit just like VS Code, and get help from an AI agent."
+    "title": "Codername Editor | The editor including framework and AI Agent built only for world code editing in bloxd.io",
+    "description": "A VS Code-based editor & framework built only for Bloxd coding made by this_was_username. Split big projects into modules, edit just like VS Code, and get help from an AI agent."
   },
   "hero": {
     "title": "Codername Editor"

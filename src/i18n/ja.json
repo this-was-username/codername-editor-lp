@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Codername Editor",
-    "description": "Bloxd のコーディング向け VS Code ベースのエディタ。大規模なプロジェクトもモジュールに分けて開発でき、AI エージェントがコーディングを手伝います。"
+    "title": "Codername Editor | Bloxd.io の World Code のためだけに作られた VS Code ベースのエディタ/フレームワーク/AIエージェント",
+    "description": "Bloxd のコーディングのためだけに作られた VS Code ベースのエディタとフレームワーク。大規模なプロジェクトもモジュールに分けて開発でき、AI エージェントがコーディングを手伝います。this_was_username（通称cht_/ゆざねむ）とimuimu、コミュニティによって作られたオープンソースのフレームワークです。"
   },
   "hero": {
     "title": "Codername Editor"
