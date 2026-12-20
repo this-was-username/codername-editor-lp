@@ -88,7 +88,13 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Build LP
-        run: npm run build
+        run: |
+          BRANCH=$(echo "$DEPLOY_BRANCH" \
+            | tr '[:upper:]' '[:lower:]' \
+            | sed 's/[^a-z0-9]/-/g' \
+            | cut -c1-28)
+
+          SITE_URL="${BRANCH}.codername.pages.dev" npm run build
 
       - name: Assemble LP and editor
         shell: bash
