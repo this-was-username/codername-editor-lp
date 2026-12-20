@@ -33,6 +33,7 @@ const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
     <link rel="manifest" href="/app/manifest.json">
     {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
 
     {lang === 'ja' && (
       <>
