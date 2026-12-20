@@ -4,7 +4,7 @@ import { getAbsoluteLocaleUrl } from 'astro:i18n';
 import { locales, defaultLocale, ogLocale, type Locale } from '../i18n/config';
 import type { Messages } from '../i18n';
 import { withBase } from '../lib/url';
-import Consent from '../components/consent.astro';
+import Consent from '../components/Consent.astro';
 
 interface Props { lang: Locale; t: Messages }
 const { lang, t } = Astro.props;
