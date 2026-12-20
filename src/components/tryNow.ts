@@ -34,13 +34,22 @@ async function mountVSCode(iframe: HTMLIFrameElement) {
         splashTimeout: SPLASH_TIMEOUT,
     };
 
-    doc.open();
-    iframe.srcdoc = (
-        '<!doctype html><html><head><meta charset="utf-8">' +
-        '<style>html,body,#workbench{margin:0;padding:0;width:100%;height:100%;overflow:hidden}</style>' +
-        '</head><body><div id="workbench"></div></body></html>'
-    );
-    doc.close();
+    const style = doc.createElement('style');
+    style.textContent = `
+    html, body, #workbench {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+`;
+
+    const workbench = doc.createElement('div');
+    workbench.id = 'workbench';
+
+    doc.head.appendChild(style);
+    doc.body.replaceChildren(workbench);
 
     const finished = new Promise<void>((resolve, reject) => {
         win.__mountDone = { resolve, reject };
@@ -168,6 +177,7 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
         return;
     }
 
+    // Create the hole (r = 0) in the lp, then lift the overlay
     const lpRect = lp.getBoundingClientRect();
     const mx = cx - lpRect.left;
     const my = cy - lpRect.top;
