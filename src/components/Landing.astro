@@ -41,7 +41,7 @@ const { lang, t } = Astro.props;
     </div>
     or
     <div>
-      <button class="btn btn-secondary">{t.install.try_it_now}</button>
+      <button class="btn btn-secondary" id="try-it-now-button">{t.install.try_it_now}</button>
     </div>
   </div>
 </section>
@@ -66,6 +66,7 @@ const { lang, t } = Astro.props;
     </form>
   </dialog>
 <script>
+  import { tryNow } from './tryNow';
   let deferredPrompt: BeforeInstallPromptEvent | null = null;
 
   const ua = navigator.userAgent;
@@ -79,6 +80,7 @@ const { lang, t } = Astro.props;
     (navigator as any).standalone === true;
 
   const installButton = document.querySelector<HTMLButtonElement>('#install-button');
+  const tryItNowButton = document.querySelector<HTMLButtonElement>('#try-it-now-button');
   const iosDialog = document.querySelector<HTMLDialogElement>('#ios-dialog');
   const installedDialog = document.querySelector<HTMLDialogElement>('#installed-dialog');
 
@@ -114,4 +116,9 @@ const { lang, t } = Astro.props;
 
     installedDialog?.showModal();
   });
+
+
+  tryItNowButton?.addEventListener('click', async () => {
+    tryNow(tryItNowButton);
+  })
 </script>
