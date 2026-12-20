@@ -8,7 +8,9 @@ import { withBase } from '../lib/url';
 interface Props { lang: Locale; t: Messages }
 const { lang, t } = Astro.props;
 
-const canonical = getAbsoluteLocaleUrl(lang);
+const canonical = lang === 'en'
+  ? new URL(withBase(''), Astro.site).href
+  : getAbsoluteLocaleUrl(lang);
 const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
 ---
 <!doctype html>
