@@ -45,10 +45,15 @@ async function mountVSCode(iframe: HTMLIFrameElement) {
     }
 `;
 
+    const css = `${origin}${BASE_URL}/out/vs/workbench/workbench.web.main.internal.css`;
+    const link = doc.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = css;
+
     const workbench = doc.createElement('div');
     workbench.id = 'workbench';
 
-    doc.head.appendChild(style);
+    doc.head.append(link, style);
     doc.body.replaceChildren(workbench);
 
     const finished = new Promise<void>((resolve, reject) => {
