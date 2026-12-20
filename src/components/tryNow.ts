@@ -2,7 +2,6 @@ const BASE_URL = '/app';
 const SPLASH_TIMEOUT = 10_000;
 const REVEAL_MS = 1100;
 
-const tryItNowButton = document.querySelector<HTMLElement>('#try-it-now');
 let launching = false;
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
@@ -10,71 +9,120 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const easeInOutCubic = (t: number) =>
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-async function mountVSCode(container: HTMLElement) {
-    globalThis._VSCODE_FILE_ROOT = new URL(`${BASE_URL}/out/`, window.location.origin).toString();
-    await import(/* @vite-ignore */ `${BASE_URL}/out/nls.messages.js`);
-    const { create, URI } = await import(
-      /* @vite-ignore */ `${BASE_URL}/out/vs/workbench/workbench.web.main.internal.js`
-    );
+function iframeReady(iframe: HTMLIFrameElement): Promise<void> {
+    return new Promise((resolve) => {
+        const done = () => resolve();
+        const doc = iframe.contentDocument;
+        if (doc && doc.readyState === 'complete' && doc.body) return done();
+        iframe.addEventListener('load', done, { once: true });
+    });
+}
+
+async function mountVSCode(iframe: HTMLIFrameElement) {
+    await iframeReady(iframe);
+
+    const win = iframe.contentWindow as any;
+    const doc = iframe.contentDocument!;
+    const origin = window.location.origin;
 
     const currentUrl = new URL(window.location.href);
-    const folder = currentUrl.searchParams.get('folder');
-    const workspace = currentUrl.searchParams.get('workspace');
-    const initialWorkspace = folder
-        ? { folderUri: URI.parse(folder) }
-        : workspace
-            ? { workspaceUri: URI.parse(workspace) }
-            : undefined;
+    const config = {
+        origin,
+        baseUrl: BASE_URL,
+        folder: currentUrl.searchParams.get('folder'),
+        workspace: currentUrl.searchParams.get('workspace'),
+        splashTimeout: SPLASH_TIMEOUT,
+    };
 
-    const ready = new Promise<void>((resolve) => {
-        const observer = new MutationObserver(() => {
-            if (container.querySelector('.monaco-workbench')) {
-                observer.disconnect();
-                resolve();
-            }
-        });
-        observer.observe(container, { childList: true, subtree: true });
-        setTimeout(() => {
-            observer.disconnect();
-            resolve();
-        }, SPLASH_TIMEOUT);
+    doc.open();
+    iframe.srcdoc = (
+        '<!doctype html><html><head><meta charset="utf-8">' +
+        '<style>html,body,#workbench{margin:0;padding:0;width:100%;height:100%;overflow:hidden}</style>' +
+        '</head><body><div id="workbench"></div></body></html>'
+    );
+    doc.close();
+
+    const finished = new Promise<void>((resolve, reject) => {
+        win.__mountDone = { resolve, reject };
     });
 
-    create(container, {
-        productConfiguration: { embedderIdentifier: 'codername-editor' },
-        workspaceProvider: {
-            workspace: initialWorkspace,
-            trusted: undefined,
-            async open(workspace: any, options: any) {
-                const targetUrl = new URL(`${BASE_URL}/`, window.location.origin);
-                if (workspace?.folderUri) {
-                    targetUrl.searchParams.set('folder', URI.revive(workspace.folderUri).toString(true));
-                } else if (workspace?.workspaceUri) {
-                    targetUrl.searchParams.set('workspace', URI.revive(workspace.workspaceUri).toString(true));
-                } else {
-                    targetUrl.searchParams.set('ew', 'true');
-                }
-                if (options?.payload) {
-                    targetUrl.searchParams.set('payload', JSON.stringify(options.payload));
-                }
-                if (options?.reuse) {
-                    window.location.assign(targetUrl);
-                    return true;
-                }
-                return !!window.open(targetUrl, '_blank');
-            },
-        },
-    });
+    const code = `
+        const cfg = ${JSON.stringify(config)};
+        const done = window.__mountDone;
+        try {
+            const base = cfg.origin + cfg.baseUrl;
+            globalThis._VSCODE_FILE_ROOT = new URL(cfg.baseUrl + '/out/', cfg.origin).toString();
 
-    await ready;
+            await import(base + '/out/nls.messages.js');
+            const { create, URI } = await import(base + '/out/vs/workbench/workbench.web.main.internal.js');
+
+            const container = document.getElementById('workbench');
+
+            const initialWorkspace = cfg.folder
+                ? { folderUri: URI.parse(cfg.folder) }
+                : cfg.workspace
+                    ? { workspaceUri: URI.parse(cfg.workspace) }
+                    : undefined;
+
+            const ready = new Promise((resolve) => {
+                const observer = new MutationObserver(() => {
+                    if (container.querySelector('.monaco-workbench')) {
+                        observer.disconnect();
+                        resolve();
+                    }
+                });
+                observer.observe(container, { childList: true, subtree: true });
+                setTimeout(() => { observer.disconnect(); resolve(); }, cfg.splashTimeout);
+            });
+
+            create(container, {
+                productConfiguration: { embedderIdentifier: 'codername-editor' },
+                workspaceProvider: {
+                    workspace: initialWorkspace,
+                    trusted: undefined,
+                    async open(workspace, options) {
+                        const targetUrl = new URL(cfg.baseUrl + '/', cfg.origin);
+                        if (workspace && workspace.folderUri) {
+                            targetUrl.searchParams.set('folder', URI.revive(workspace.folderUri).toString(true));
+                        } else if (workspace && workspace.workspaceUri) {
+                            targetUrl.searchParams.set('workspace', URI.revive(workspace.workspaceUri).toString(true));
+                        } else {
+                            targetUrl.searchParams.set('ew', 'true');
+                        }
+                        if (options && options.payload) {
+                            targetUrl.searchParams.set('payload', JSON.stringify(options.payload));
+                        }
+                        if (options && options.reuse) {
+                            // navigate the top page, not the about:blank iframe
+                            window.top.location.assign(targetUrl);
+                            return true;
+                        }
+                        return !!window.open(targetUrl, '_blank');
+                    },
+                },
+            });
+
+            await ready;
+            done.resolve();
+        } catch (e) {
+            done.reject(e);
+        }
+    `;
+
+    const script = doc.createElement('script');
+    script.type = 'module';
+    script.textContent = code;
+    doc.head.appendChild(script);
+
+    await finished;
 }
 
 export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
     if (launching) return;
-    launching = true;
 
     const lp = document.getElementById('lp-root');
     if (!lp) return;
+    launching = true;
 
     const btn = tryItNowButton.getBoundingClientRect();
     const cx = btn.left + btn.width / 2;
@@ -93,11 +141,13 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
     document.documentElement.style.overflow = 'hidden';
     await nextFrame();
     overlay.style.opacity = '1';
-    await sleep(380);
 
-    const editor = document.createElement('div');
+    const editor = document.createElement('iframe');
     editor.id = 'editor-root';
-    editor.style.cssText = 'position:fixed;inset:0;z-index:0;';
+    editor.src = 'about:blank';
+    editor.style.cssText =
+        'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;background:#000;';
+    editor.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
     document.body.appendChild(editor);
 
     if (getComputedStyle(lp).position === 'static') lp.style.position = 'relative';
@@ -118,9 +168,8 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
         return;
     }
 
-    // 3. Create the hole (r = 0) in the lp, then lift the overlay
     const lpRect = lp.getBoundingClientRect();
-    const mx = cx - lpRect.left; // mask coords are relative to lp-root
+    const mx = cx - lpRect.left;
     const my = cy - lpRect.top;
 
     const setHole = (r: number) => {
@@ -147,4 +196,5 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
 
     lp.style.display = 'none';
     document.documentElement.style.overflow = '';
+    editor.contentWindow?.focus();
 };
