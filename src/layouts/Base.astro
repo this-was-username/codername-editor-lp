@@ -29,6 +29,8 @@ const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={ogLocale[lang]} />
+
+    <link rel="manifest" href="/app/manifest.json">
     {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
     <meta name="twitter:card" content="summary_large_image" />
 

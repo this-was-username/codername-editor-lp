@@ -33,8 +33,16 @@
     ]
   },
   "install": {
-    "heading": "Install",
-    "body": "Start write smartly!",
-    "button": "Install"
+    "heading": "Get started",
+    "body": "Start writing smartly!",
+    "button": "Add to home screen",
+    "try_it_now": "Try it now",
+    "close": "Close",
+    "ios_title": "Add to Home Screen",
+    "ios_step1": "Tap the Share button at the bottom (or top) of the screen",
+    "ios_step2": "Select \"Add to Home Screen\"",
+    "ios_step3": "Tap \"Add\" in the top right corner",
+    "installed_title": "Already installed?",
+    "installed_body": "If you see the app icon on your home screen or in your app list, it is already installed. If not, try \"Install\" or \"Add to Home Screen\" from your browser menu."
   }
 }

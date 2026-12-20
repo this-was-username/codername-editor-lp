@@ -36,6 +36,82 @@ const { lang, t } = Astro.props;
   <div class="container">
     <h2 class="section-title install-title">{t.install.heading}</h2>
     <p class="install-body">{t.install.body}</p>
-    <button class="btn btn-accent">{t.install.button}</button>
+    <div>
+      <button class="btn btn-accent" id="install-button">{t.install.button}</button>
+    </div>
+    or
+    <div>
+      <button class="btn btn-secondary">{t.install.try_it_now}</button>
+    </div>
   </div>
 </section>
+
+  <dialog id="ios-dialog" class="install-dialog">
+    <form method="dialog">
+      <h3>{t.install.ios_title}</h3>
+      <ol>
+        <li>{t.install.ios_step1}</li>
+        <li>{t.install.ios_step2}</li>
+        <li>{t.install.ios_step3}</li>
+      </ol>
+      <button class="btn btn-accent">{t.install.close}</button>
+    </form>
+  </dialog>
+
+  <dialog id="installed-dialog" class="install-dialog">
+    <form method="dialog">
+      <h3>{t.install.installed_title}</h3>
+      <p id="installed-message">{t.install.installed_body}</p>
+      <button class="btn btn-accent">{t.install.close}</button>
+    </form>
+  </dialog>
+<script>
+  let deferredPrompt: BeforeInstallPromptEvent | null = null;
+
+  const ua = navigator.userAgent;
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
+  const isSafari =
+    /Safari/.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(ua);
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as any).standalone === true;
+
+  const installButton = document.querySelector<HTMLButtonElement>('#install-button');
+  const iosDialog = document.querySelector<HTMLDialogElement>('#ios-dialog');
+  const installedDialog = document.querySelector<HTMLDialogElement>('#installed-dialog');
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event as BeforeInstallPromptEvent;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+  });
+
+  installButton?.addEventListener('click', async () => {
+    if (isStandalone) {
+      installedDialog?.showModal();
+      return;
+    }
+
+    if (isIOS || isSafari) {
+      iosDialog?.showModal();
+      return;
+    }
+
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      const result = await deferredPrompt.userChoice;
+      if (result.outcome === 'accepted') {
+        console.log('App installed');
+      }
+      deferredPrompt = null;
+      return;
+    }
+
+    installedDialog?.showModal();
+  });
+</script>

@@ -172,6 +172,7 @@ a:focus-visible,
 }
 
 .btn {
+  min-width: 15em;
   display: inline-block;
   text-decoration: none;
   line-height: 1.5;
@@ -193,6 +194,35 @@ a:focus-visible,
   color: #fff;
 }
 
+.btn-secondary {
+  background-color: transparent;
+  border: .1em solid var(--price);
+  color: #fff;
+  border-radius: 999px;
+  padding: .8rem 2rem;
+  font-weight: 700;
+}
+
+.btn-secondary:hover {
+  background: var(--price);
+}
+
 .muted {
   color: var(--fg-muted);
+}
+
+.install-dialog {
+  max-width: 24rem;
+  padding: 1.5rem;
+  border: none;
+  border-radius: 0.75rem;
+}
+
+.install-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.install-dialog ol {
+  padding-left: 1.25rem;
+  margin: 1rem 0;
 }
