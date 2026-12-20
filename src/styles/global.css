@@ -181,6 +181,37 @@ a:focus-visible,
   border: none;
 }
 
+.btn.loading {
+  pointer-events: none;
+  cursor: progress;
+  opacity: .75;
+}
+
+.btn.loading::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: .6em;
+  vertical-align: -.15em;
+  border: .15em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin .7s linear infinite;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.loading::before {
+    animation-duration: 1.8s;
+  }
+}
+
 .btn-accent {
   background: var(--accent-soft);
   color: var(--bg-editor);

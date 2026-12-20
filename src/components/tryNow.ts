@@ -4,7 +4,6 @@ const REVEAL_MS = 1100;
 
 let launching = false;
 
-const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const easeInOutCubic = (t: number) =>
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 

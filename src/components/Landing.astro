@@ -119,6 +119,7 @@ const { lang, t } = Astro.props;
 
 
   tryItNowButton?.addEventListener('click', async () => {
+    tryItNowButton.classList.add("loading");
     tryNow(tryItNowButton);
   })
 </script>
