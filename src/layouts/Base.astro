@@ -44,6 +44,8 @@ const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
     )}
   </head>
   <body>
-    <slot />
+    <div id="lp-root">
+      <slot />
+    </div>
   </body>
 </html>
