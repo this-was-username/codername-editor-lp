@@ -3,7 +3,9 @@
     "title": "Codername Editor",
     "description": "A VS Code-based editor for Bloxd coding. Split big projects into modules, edit just like VS Code, and get help from an AI agent."
   },
-  "hero": { "title": "Codername Editor" },
+  "hero": {
+    "title": "Codername Editor"
+  },
   "why": {
     "heading": "Why?",
     "items": [
@@ -17,7 +19,9 @@
       },
       {
         "title": "VS Code based editor",
-        "lines": ["If you're using VS Code, then you can edit just like it."]
+        "lines": [
+          "If you're using VS Code, then you can edit just like it."
+        ]
       },
       {
         "title": "AI Agent",
@@ -28,10 +32,9 @@
       }
     ]
   },
-  "contact": {
-    "heading": "Contact us",
-    "body": "Send us an email anytime.",
-    "button": "Email us",
-    "copyright": "© Codername"
+  "install": {
+    "heading": "Install",
+    "body": "Start write smartly!",
+    "button": "Install"
   }
 }

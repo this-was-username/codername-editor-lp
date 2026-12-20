@@ -3,7 +3,9 @@
     "title": "Codername Editor",
     "description": "Bloxd のコーディング向け VS Code ベースのエディタ。大規模なプロジェクトもモジュールに分けて開発でき、AI エージェントがコーディングを手伝います。"
   },
-  "hero": { "title": "Codername Editor" },
+  "hero": {
+    "title": "Codername Editor"
+  },
   "why": {
     "heading": "なぜ Codername Editor？",
     "items": [
@@ -17,7 +19,9 @@
       },
       {
         "title": "VS Code ベースのエディタ",
-        "lines": ["VS Code を使っているなら、同じ感覚で編集できます。"]
+        "lines": [
+          "VS Code を使っているなら、同じ感覚で編集できます。"
+        ]
       },
       {
         "title": "AI エージェント",
@@ -28,10 +32,9 @@
       }
     ]
   },
-  "contact": {
-    "heading": "お問い合わせ",
-    "body": "メールでお気軽にどうぞ。",
-    "button": "メールを送る",
-    "copyright": "© Codername"
+  "install": {
+    "heading": "インストール",
+    "body": "賢くコーディングを始めよう！",
+    "button": "インストール"
   }
 }
