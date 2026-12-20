@@ -1,19 +1,24 @@
 ---
-import '../styles/global.css';
-import { getAbsoluteLocaleUrl } from 'astro:i18n';
-import { locales, defaultLocale, ogLocale, type Locale } from '../i18n/config';
-import type { Messages } from '../i18n';
-import { withBase } from '../lib/url';
-import Consent from '../components/Consent.astro';
+import "../styles/global.css";
+import { getAbsoluteLocaleUrl } from "astro:i18n";
+import { locales, defaultLocale, ogLocale, type Locale } from "../i18n/config";
+import type { Messages } from "../i18n";
+import { withBase } from "../lib/url";
+import Consent from "../components/Consent.astro";
 
-interface Props { lang: Locale; t: Messages }
+interface Props {
+  lang: Locale;
+  t: Messages;
+}
 const { lang, t } = Astro.props;
 
-const canonical = lang === 'en'
-  ? new URL(withBase(''), Astro.site).href
-  : getAbsoluteLocaleUrl(lang);
-const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
+const canonical =
+  lang === "en"
+    ? new URL(withBase(""), Astro.site).href
+    : getAbsoluteLocaleUrl(lang);
+const ogImage = new URL(withBase("img/screenshot.png"), Astro.site).href;
 ---
+
 <!doctype html>
 <html lang={lang}>
   <head>
@@ -23,8 +28,19 @@ const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
     <meta name="description" content={t.meta.description} />
 
     <link rel="canonical" href={canonical} />
-    {locales.map((l) => <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l)} />)}
-    <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLocale)} />
+    {locales.map((l) => (
+      <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l)} />
+    ))}
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={getAbsoluteLocaleUrl(defaultLocale)}
+    />
+
+    <meta
+      name="google-site-verification"
+      content="aSRu9SaRaOOgVsN-nUU8j4QAvGsxEowNllNkuWcDNPk"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={t.meta.title} />
@@ -33,16 +49,23 @@ const ogImage = new URL(withBase('img/screenshot.png'), Astro.site).href;
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={ogLocale[lang]} />
 
-    <link rel="manifest" href="/app/manifest.json">
-    {locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    <link rel="manifest" href="/app/manifest.json" />
+    {locales
+      .filter((l) => l !== lang)
+      .map((l) => (
+        <meta property="og:locale:alternate" content={ogLocale[l]} />
+      ))}
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
 
-    {lang === 'ja' && (
+    {lang === "ja" && (
       <>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap"
+          rel="stylesheet"
+        />
       </>
     )}
   </head>
