@@ -4,7 +4,6 @@ const REVEAL_MS = 1100;
 
 let launching = false;
 
-const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const easeInOutCubic = (t: number) =>
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -148,14 +147,6 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
             Math.max(cy, window.innerHeight - cy),
         ) + 4;
 
-    const overlay = document.createElement('div');
-    overlay.style.cssText =
-        'position:fixed;inset:0;background:#000;z-index:9999;opacity:0;transition:opacity .35s ease;';
-    document.body.appendChild(overlay);
-    document.documentElement.style.overflow = 'hidden';
-    await nextFrame();
-    overlay.style.opacity = '1';
-
     const editor = document.createElement('iframe');
     editor.id = 'editor-root';
     editor.src = 'about:blank';
@@ -175,9 +166,6 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
         editor.remove();
         lp.style.pointerEvents = '';
         document.documentElement.style.overflow = '';
-        overlay.style.opacity = '0';
-        await sleep(350);
-        overlay.remove();
         launching = false;
         return;
     }
@@ -193,11 +181,6 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
         lp.style.webkitMaskImage = v;
     };
     setHole(0);
-
-    overlay.style.transition = 'opacity .3s ease';
-    overlay.style.opacity = '0';
-    await sleep(300);
-    overlay.remove();
 
     const start = performance.now();
     await new Promise<void>((resolve) => {
