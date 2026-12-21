@@ -119,7 +119,7 @@ export default defineConfig({
   trailingSlash: 'always',
 
   build: {
-    assets: 'lp-assets',
+    assets: 'a',
   },
 
   i18n: {
