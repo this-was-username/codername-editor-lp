@@ -87,7 +87,9 @@ const ogImage = new URL(withBase("img/og-image.png"), Astro.site).href;
   <body>
     <div id="lp-root">
       <Consent />
-      <slot />
+      <main>
+        <slot />
+      </main>
     </div>
   </body>
 </html>
