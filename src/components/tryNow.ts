@@ -16,6 +16,83 @@ function iframeReady(iframe: HTMLIFrameElement): Promise<void> {
     });
 }
 
+async function iframeBootstrap() {
+    // @ts-ignore
+    const cfg = __CONFIG__;
+    // @ts-ignore
+    const done = window.__mountDone;
+    try {
+        const base = cfg.origin + cfg.baseUrl;
+        globalThis._VSCODE_FILE_ROOT = new URL(cfg.baseUrl + '/out/', cfg.origin).toString();
+
+        await import(base + '/out/nls.messages.js');
+        const { create, URI } = await import(base + '/out/vs/workbench/workbench.web.main.internal.js');
+
+        const container = document.getElementById('workbench') as HTMLDivElement;
+
+        const initialWorkspace = cfg.folder
+            ? { folderUri: URI.parse(cfg.folder) }
+            : cfg.workspace
+                ? { workspaceUri: URI.parse(cfg.workspace) }
+                : undefined;
+
+        const ready = new Promise<void>((resolve) => {
+            const observer = new MutationObserver(() => {
+                if (container.querySelector('.monaco-workbench')) {
+                    observer.disconnect();
+                    resolve();
+                }
+            });
+            observer.observe(container, { childList: true, subtree: true });
+            setTimeout(() => { observer.disconnect(); resolve(); }, cfg.splashTimeout);
+        });
+
+        type URI = any;
+        type Workspace = {
+            folderUri?: URI;
+            workspaceUri?: URI;
+        };
+
+        type OpenOptions = {
+            payload?: unknown;
+            reuse?: boolean;
+        };
+
+        create(container, {
+            productConfiguration: { embedderIdentifier: 'codername-editor' },
+            workspaceProvider: {
+                workspace: initialWorkspace,
+                trusted: undefined,
+                async open(workspace: Workspace | undefined, options: OpenOptions) {
+                    const targetUrl = new URL(cfg.baseUrl + '/', cfg.origin);
+                    if (workspace && workspace.folderUri) {
+                        targetUrl.searchParams.set('folder', URI.revive(workspace.folderUri).toString(true));
+                    } else if (workspace && workspace.workspaceUri) {
+                        targetUrl.searchParams.set('workspace', URI.revive(workspace.workspaceUri).toString(true));
+                    } else {
+                        targetUrl.searchParams.set('ew', 'true');
+                    }
+                    if (options && options.payload) {
+                        targetUrl.searchParams.set('payload', JSON.stringify(options.payload));
+                    }
+                    if (options && options.reuse) {
+                        // navigate the top page, not the about:blank iframe
+                        window.top?.location.assign(targetUrl);
+                        return true;
+                    }
+                    return !!window.open(targetUrl, '_blank');
+                },
+            },
+        });
+
+        await ready;
+        done.resolve();
+    } catch (e) {
+        done.reject(e);
+    }
+
+}
+
 async function mountVSCode(iframe: HTMLIFrameElement) {
     await iframeReady(iframe);
 
@@ -58,68 +135,7 @@ async function mountVSCode(iframe: HTMLIFrameElement) {
         win.__mountDone = { resolve, reject };
     });
 
-    const code = `
-        const cfg = ${JSON.stringify(config)};
-        const done = window.__mountDone;
-        try {
-            const base = cfg.origin + cfg.baseUrl;
-            globalThis._VSCODE_FILE_ROOT = new URL(cfg.baseUrl + '/out/', cfg.origin).toString();
-
-            await import(base + '/out/nls.messages.js');
-            const { create, URI } = await import(base + '/out/vs/workbench/workbench.web.main.internal.js');
-
-            const container = document.getElementById('workbench');
-
-            const initialWorkspace = cfg.folder
-                ? { folderUri: URI.parse(cfg.folder) }
-                : cfg.workspace
-                    ? { workspaceUri: URI.parse(cfg.workspace) }
-                    : undefined;
-
-            const ready = new Promise((resolve) => {
-                const observer = new MutationObserver(() => {
-                    if (container.querySelector('.monaco-workbench')) {
-                        observer.disconnect();
-                        resolve();
-                    }
-                });
-                observer.observe(container, { childList: true, subtree: true });
-                setTimeout(() => { observer.disconnect(); resolve(); }, cfg.splashTimeout);
-            });
-
-            create(container, {
-                productConfiguration: { embedderIdentifier: 'codername-editor' },
-                workspaceProvider: {
-                    workspace: initialWorkspace,
-                    trusted: undefined,
-                    async open(workspace, options) {
-                        const targetUrl = new URL(cfg.baseUrl + '/', cfg.origin);
-                        if (workspace && workspace.folderUri) {
-                            targetUrl.searchParams.set('folder', URI.revive(workspace.folderUri).toString(true));
-                        } else if (workspace && workspace.workspaceUri) {
-                            targetUrl.searchParams.set('workspace', URI.revive(workspace.workspaceUri).toString(true));
-                        } else {
-                            targetUrl.searchParams.set('ew', 'true');
-                        }
-                        if (options && options.payload) {
-                            targetUrl.searchParams.set('payload', JSON.stringify(options.payload));
-                        }
-                        if (options && options.reuse) {
-                            // navigate the top page, not the about:blank iframe
-                            window.top.location.assign(targetUrl);
-                            return true;
-                        }
-                        return !!window.open(targetUrl, '_blank');
-                    },
-                },
-            });
-
-            await ready;
-            done.resolve();
-        } catch (e) {
-            done.reject(e);
-        }
-    `;
+    const code = iframeBootstrap.toString();
 
     const script = doc.createElement('script');
     script.type = 'module';
