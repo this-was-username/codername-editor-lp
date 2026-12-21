@@ -51,7 +51,11 @@ const ogImage = new URL(withBase("img/og-image.png"), Astro.site).href;
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content={ogLocale[lang]} />
 
-    <link rel="manifest" href="/app/manifest.json" />
+    <link
+      rel="manifest"
+      href="/app/manifest.json"
+      crossorigin="use-credentials"
+    />
     {locales
       .filter((l) => l !== lang)
       .map((l) => (
