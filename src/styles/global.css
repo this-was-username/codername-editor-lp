@@ -124,6 +124,17 @@ a:focus-visible,
 .screen-status {
   background: var(--bg-status);
   text-align: center;
+  flex-direction: column;
+  align-items: stretch;
+  padding-bottom: 0;
+}
+
+.screen-status .container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 .section-title {
@@ -164,6 +175,12 @@ a:focus-visible,
 
 .install-footer {
   margin: 3rem 0 0;
+}
+
+.footer {
+  border-top: solid 1px black;
+  padding: 2.5em;
+  color: #aaa;
 }
 
 .feature {
