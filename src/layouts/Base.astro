@@ -1,5 +1,5 @@
 ---
-import "../styles/global.css";
+import globalCss from "../styles/global.css?inline";
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 import { locales, defaultLocale, ogLocale, type Locale } from "../i18n/config";
 import type { Messages } from "../i18n";
@@ -36,6 +36,8 @@ const ogImage = new URL(withBase("img/og-image.png"), Astro.site).href;
       hreflang="x-default"
       href={canonical(defaultLocale)}
     />
+
+    <style is:global set:html={globalCss}></style>
 
     <meta
       name="google-site-verification"
