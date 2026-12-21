@@ -162,10 +162,30 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
 
     const editor = document.createElement('iframe');
     editor.id = 'editor-root';
-    editor.src = 'about:blank';
+    editor.srcdoc = '<!doctype html><html><head></head><body></body></html>';
     editor.style.cssText =
         'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;background:#000;';
     editor.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
+
+    let firstLoad = true;
+    const mounted = new Promise<void>((resolve, reject) => {
+        editor.addEventListener('load', () => {
+            const isFirstLoad = firstLoad;
+            firstLoad = false;
+            void mountVSCode(editor).then(() => {
+                if (isFirstLoad) {
+                    resolve();
+                }
+            }, err => {
+                if (isFirstLoad) {
+                    reject(err);
+                } else {
+                    console.error('Failed to restore editor after reload', err);
+                }
+            });
+        });
+    });
+
     document.body.appendChild(editor);
 
     const targetY = document.documentElement.scrollHeight - window.innerHeight;
@@ -181,7 +201,7 @@ export const tryNow = async (tryItNowButton: HTMLButtonElement) => {
     document.body.style.overflow = 'hidden';
 
     try {
-        await mountVSCode(editor);
+        await mounted;
     } catch (err) {
         console.error('Failed to launch editor', err);
         editor.remove();
