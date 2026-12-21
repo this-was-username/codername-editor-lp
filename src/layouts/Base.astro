@@ -66,6 +66,16 @@ const ogImage = new URL(withBase("img/og-image.png"), Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
 
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Codername Editor",
+        "alternateName": ["Codername"],
+        "url": "https://codername.pages.dev"
+      }
+    </script>
+
     {lang === "ja" && (
       <>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
