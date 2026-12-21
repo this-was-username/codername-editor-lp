@@ -16,9 +16,7 @@ function iframeReady(iframe: HTMLIFrameElement): Promise<void> {
     });
 }
 
-async function iframeBootstrap() {
-    // @ts-ignore
-    const cfg = __CONFIG__;
+async function iframeBootstrap(cfg: any) {
     // @ts-ignore
     const done = window.__mountDone;
     try {
@@ -135,7 +133,7 @@ async function mountVSCode(iframe: HTMLIFrameElement) {
         win.__mountDone = { resolve, reject };
     });
 
-    const code = iframeBootstrap.toString();
+    const code = `(${iframeBootstrap.toString()})(${JSON.stringify(config)});`;
 
     const script = doc.createElement('script');
     script.type = 'module';
