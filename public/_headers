@@ -33,6 +33,7 @@
   X-Frame-Options: SAMEORIGIN
   Cross-Origin-Resource-Policy: same-origin
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: blob: data:; worker-src 'self' blob: data:; frame-src 'self' blob: data: https://*.vscode-cdn.net; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  X-Robots-Tag: noindex, nofollow
 
 # Static assets under /app: cache for a day and revalidate in the background.
 # The .html entrypoint is deliberately not listed, so it uses the default
