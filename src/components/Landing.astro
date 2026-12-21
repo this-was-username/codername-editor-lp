@@ -100,8 +100,12 @@ const heroImageBase64 =
       );
   })();
 
-  import { tryNow } from "./tryNow";
   let deferredPrompt: BeforeInstallPromptEvent | null = null;
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event as BeforeInstallPromptEvent;
+  });
 
   const ua = navigator.userAgent;
   const isIOS =
@@ -114,18 +118,11 @@ const heroImageBase64 =
     window.matchMedia("(display-mode: standalone)").matches ||
     (navigator as any).standalone === true;
 
-  const installButton =
-    document.querySelector<HTMLButtonElement>("#install-button");
-  const tryItNowButton =
-    document.querySelector<HTMLButtonElement>("#try-it-now-button");
-  const iosDialog = document.querySelector<HTMLDialogElement>("#ios-dialog");
-  const installedDialog =
-    document.querySelector<HTMLDialogElement>("#installed-dialog");
-
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    deferredPrompt = event as BeforeInstallPromptEvent;
-  });
+  const $ = document.querySelector;
+  const installButton = $<HTMLButtonElement>("#install-button");
+  const tryItNowButton = $<HTMLButtonElement>("#try-it-now-button");
+  const iosDialog = $<HTMLDialogElement>("#ios-dialog");
+  const installedDialog = $<HTMLDialogElement>("#installed-dialog");
 
   window.addEventListener("appinstalled", () => {
     deferredPrompt = null;
@@ -154,9 +151,9 @@ const heroImageBase64 =
 
     installedDialog?.showModal();
   });
-
   tryItNowButton?.addEventListener("click", async () => {
     tryItNowButton.classList.add("loading");
+    const { tryNow } = await import("./tryNow");
     tryNow(tryItNowButton);
   });
 </script>
