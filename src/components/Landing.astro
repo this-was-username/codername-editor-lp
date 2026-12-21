@@ -118,7 +118,7 @@ const heroImageBase64 =
     window.matchMedia("(display-mode: standalone)").matches ||
     (navigator as any).standalone === true;
 
-  const $ = document.querySelector;
+  const $ = document.querySelector.bind(document);
   const installButton = $<HTMLButtonElement>("#install-button");
   const tryItNowButton = $<HTMLButtonElement>("#try-it-now-button");
   const iosDialog = $<HTMLDialogElement>("#ios-dialog");
