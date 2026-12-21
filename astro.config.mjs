@@ -81,7 +81,9 @@ function preloadLandingAssets() {
               ? href
               : `./${href}`;
 
-            return `<link rel="preload" href="${url}" as="${as}">`;
+            return as === "modulepreload"
+              ? `<link rel="modulepreload" href="${url}"">`
+              : `<link rel="preload" href="${url}" as="${as}">`;
           });
 
           const additions = tags

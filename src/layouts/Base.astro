@@ -12,7 +12,7 @@ interface Props {
 }
 const { lang, t } = Astro.props;
 
-const canonical =
+const canonical = (lang: string) =>
   lang === "en"
     ? new URL(withBase(""), Astro.site).href
     : getAbsoluteLocaleUrl(lang);
@@ -27,7 +27,7 @@ const ogImage = new URL(withBase("img/og-image.png"), Astro.site).href;
     <title>{t.meta.title}</title>
     <meta name="description" content={t.meta.description} />
 
-    <link rel="canonical" href={canonical} />
+    <link rel="canonical" href={canonical(lang)} />
     {locales.map((l) => (
       <link rel="alternate" hreflang={l} href={getAbsoluteLocaleUrl(l)} />
     ))}
