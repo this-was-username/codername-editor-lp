@@ -1,0 +1,51 @@
+---
+import Base from "../layouts/Base.astro";
+import Landing from "../components/Landing.astro";
+import { locales } from "../i18n/config";
+import { getMessages } from "../i18n";
+import { defaultLocale } from "../i18n/config";
+
+export function getStaticPaths() {
+    return locales.map((lang) => ({ params: { lang } }));
+}
+
+const t = getMessages(defaultLocale);
+---
+
+<Base lang={defaultLocale} t={t}>
+    <div class="error-container">
+        <h1>404 Not found</h1>
+        <p>There is a username instead!</p>
+        <a href="/">Go to top page</a>
+    </div>
+</Base>
+<style>
+    a {
+        color: #aaa;
+    }
+
+    #lp-root {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .error-container {
+        text-align: center;
+        width: 100%;
+        padding: 24px;
+        box-sizing: border-box;
+    }
+
+    .error-container h1 {
+        font-size: 32px;
+        margin-bottom: 16px;
+    }
+
+    .error-container p {
+        font-size: 16px;
+        margin: 0;
+    }
+</style>

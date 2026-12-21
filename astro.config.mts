@@ -6,7 +6,7 @@ import {
   readFile,
   writeFile,
 } from 'node:fs/promises';
-
+import type { Dirent } from 'node:fs';
 import {
   basename,
   dirname,
@@ -17,14 +17,16 @@ import {
 
 import { fileURLToPath } from 'node:url';
 
+import type { AstroIntegration } from 'astro';
+
 const site = process.env.SITE_URL || 'https://example.com';
 const base = process.env.BASE_PATH || '/';
 
-async function walk(dir) {
+async function walk(dir: string) {
   const entries = await readdir(dir, { withFileTypes: true });
 
   const files = await Promise.all(
-    entries.map(async (entry) => {
+    entries.map(async (entry: Dirent<string>): Promise<string[]> => {
       const file = join(dir, entry.name);
 
       return entry.isDirectory()
@@ -38,7 +40,7 @@ async function walk(dir) {
   return files.flat();
 }
 
-function preloadLandingAssets() {
+function preloadLandingAssets(): AstroIntegration {
   return {
     name: 'preload-landing-assets',
 
@@ -121,7 +123,7 @@ export default defineConfig({
   },
 
   i18n: {
-    locales,
+    locales: [...locales],
     defaultLocale,
     routing: {
       prefixDefaultLocale: true,

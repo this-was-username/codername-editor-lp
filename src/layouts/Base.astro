@@ -1,5 +1,5 @@
 ---
-import "../styles/global.css";
+import globalCss from "../styles/global.css?inline";
 import { getAbsoluteLocaleUrl } from "astro:i18n";
 import { locales, defaultLocale, ogLocale, type Locale } from "../i18n/config";
 import type { Messages } from "../i18n";
@@ -37,6 +37,8 @@ const ogImage = new URL(withBase("img/og-image.png"), Astro.site).href;
       href={canonical(defaultLocale)}
     />
 
+    <style is:global set:html={globalCss}></style>
+
     <meta
       name="google-site-verification"
       content="aSRu9SaRaOOgVsN-nUU8j4QAvGsxEowNllNkuWcDNPk"
@@ -51,7 +53,11 @@ const ogImage = new URL(withBase("img/og-image.png"), Astro.site).href;
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content={ogLocale[lang]} />
 
-    <link rel="manifest" href="/app/manifest.json" />
+    <link
+      rel="manifest"
+      href="/app/manifest.json"
+      crossorigin="use-credentials"
+    />
     {locales
       .filter((l) => l !== lang)
       .map((l) => (
@@ -81,7 +87,9 @@ const ogImage = new URL(withBase("img/og-image.png"), Astro.site).href;
   <body>
     <div id="lp-root">
       <Consent />
-      <slot />
+      <main>
+        <slot />
+      </main>
     </div>
   </body>
 </html>
