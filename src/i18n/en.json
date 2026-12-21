@@ -5,7 +5,8 @@
     "description": "A VS Code-based editor & framework built only for Bloxd coding made by this_was_username. Split big projects into modules, edit just like VS Code, and get help from an AI agent."
   },
   "hero": {
-    "title": "Codername Editor"
+    "title": "Codername Editor",
+    "description": "The editor built only for bloxd world code editing."
   },
   "why": {
     "heading": "Why?",

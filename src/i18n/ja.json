@@ -5,10 +5,11 @@
     "description": "Bloxd のコーディングのためだけに作られた VS Code ベースのエディタとフレームワーク。大規模なプロジェクトもモジュールに分けて開発でき、AI エージェントがコーディングを手伝います。this_was_username（通称cht_/ゆざねむ）とimuimu、コミュニティによって作られたオープンソースのフレームワークです。"
   },
   "hero": {
-    "title": "Codername Editor"
+    "title": "Codername Editor",
+    "description": "Bloxd.io の World Code の編集のためだけに開発されたエディタ。"
   },
   "why": {
-    "heading": "なぜ Codername Editor？",
+    "heading": "Codername Editor のなにがいいの？",
     "items": [
       {
         "title": "モジュール化",
@@ -27,7 +28,7 @@
       {
         "title": "AI エージェント",
         "lines": [
-          "コードが書けなくても大丈夫 :D",
+          "コードが書けなくても大丈夫！",
           "Bloxd のコーディング専用に作られた AI エージェント「Smart Username」が、コーディングを手伝います。"
         ]
       }
