@@ -199,9 +199,21 @@ a:focus-visible,
 }
 
 .btn.loading {
+  position: relative;
+  isolation: isolate;
   pointer-events: none;
   cursor: progress;
   opacity: .75;
+}
+
+.btn.loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--price);
+  border-radius: inherit;
+  animation: btn-pulse 2s cubic-bezier(.45, 0, .25, 1) infinite;
 }
 
 .btn.loading::before {
@@ -215,6 +227,11 @@ a:focus-visible,
   border-right-color: transparent;
   border-radius: 50%;
   animation: btn-spin .7s linear infinite;
+}
+
+@keyframes btn-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.2); }
 }
 
 @keyframes btn-spin {
