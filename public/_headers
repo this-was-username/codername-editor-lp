@@ -1,0 +1,53 @@
+# ---------- Global: landing page + everything by default ----------
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+
+# ---------- Astro: hashed build assets (never change) ----------
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# ---------- Landing page static files ----------
+/favicon.*
+  Cache-Control: public, max-age=86400
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# HTML at / (and other pages) has no Cache-Control set, so Pages' default
+# (max-age=0, must-revalidate, with ETag) applies. Deploys show up immediately.
+
+# ---------- /app: VS Code web fork ----------
+/app/*
+  # Replace the global lockdown with rules VS Code web can actually run under
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  ! Cross-Origin-Resource-Policy
+  X-Frame-Options: SAMEORIGIN
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: blob: data:; worker-src 'self' blob: data:; frame-src 'self' blob: data:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+# Static assets under /app: cache for a day and revalidate in the background.
+# The .html entrypoint is deliberately not listed, so it uses the default
+# must-revalidate behavior.
+/app/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/app/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/app/*.wasm
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/app/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/app/*.ttf
+  Cache-Control: public, max-age=31536000, immutable
+/app/*.svg
+  Cache-Control: public, max-age=86400
+/app/*.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

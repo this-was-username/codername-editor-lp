@@ -17,7 +17,6 @@ import {
 
 import { fileURLToPath } from 'node:url';
 
-import fs from 'node:fs/promises';
 import type { AstroIntegration } from 'astro';
 
 const site = process.env.SITE_URL || 'https://example.com';
