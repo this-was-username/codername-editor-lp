@@ -14,7 +14,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # ---------- Landing page static files ----------
-/favicon.*
+/favicon.ico
   Cache-Control: public, max-age=86400
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
@@ -32,17 +32,17 @@
   ! Cross-Origin-Resource-Policy
   X-Frame-Options: SAMEORIGIN
   Cross-Origin-Resource-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: blob: data:; worker-src 'self' blob: data:; frame-src 'self' blob: data:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss: blob: data:; worker-src 'self' blob: data:; frame-src 'self' blob: data: https://*.vscode-cdn.net; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # Static assets under /app: cache for a day and revalidate in the background.
 # The .html entrypoint is deliberately not listed, so it uses the default
 # must-revalidate behavior.
 /app/*.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=30, stale-while-revalidate=604800
 /app/*.css
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=30, stale-while-revalidate=604800
 /app/*.wasm
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=30, stale-while-revalidate=604800
 /app/*.woff2
   Cache-Control: public, max-age=31536000, immutable
 /app/*.ttf
@@ -50,4 +50,4 @@
 /app/*.svg
   Cache-Control: public, max-age=86400
 /app/*.json
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=30, stale-while-revalidate=86400
