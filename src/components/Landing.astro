@@ -96,12 +96,17 @@ const heroImageBase64 =
   // async hero load
   (async () => {
     const screenshot = await fetch("/img/screenshot.webp");
-    document
-      .getElementById("top")!
-      .style.setProperty(
-        "--hero-image",
-        `url(${URL.createObjectURL(await screenshot.blob())})`,
-      );
+    const blobUrl = URL.createObjectURL(await screenshot.blob());
+    const img = new Image();
+    img.onload = async () => {
+      document
+        .getElementById("top")!
+        .style.setProperty("--hero-image", `url(${blobUrl})`);
+      requestAnimationFrame(() => {
+        URL.revokeObjectURL(blobUrl);
+      });
+    };
+    img.src = blobUrl;
   })();
 
   let deferredPrompt: BeforeInstallPromptEvent | null = null;
