@@ -94,6 +94,12 @@ const heroImageBase64 =
 </dialog>
 <script>
   // async hero load
+  const event = (event: string) => {
+    try {
+      window.gtag("event", event);
+    } catch {}
+    window.clarity("event", event);
+  };
   (async () => {
     const screenshot = await fetch("/img/screenshot.webp");
     const blobUrl = URL.createObjectURL(await screenshot.blob());
@@ -147,12 +153,16 @@ const heroImageBase64 =
   });
 
   installButton?.addEventListener("click", async () => {
+    event("install_click");
     if (isStandalone) {
+      location.href = "/app/";
       installedDialog?.showModal();
       return;
     }
 
     if (isIOS || isSafari) {
+      event("install");
+      event("install_ios");
       iosDialog?.showModal();
       return;
     }
@@ -161,7 +171,11 @@ const heroImageBase64 =
       await deferredPrompt.prompt();
       const result = await deferredPrompt.userChoice;
       if (result.outcome === "accepted") {
+        event("install");
+        event("install_accepted");
         console.log("App installed");
+      } else {
+        event("install_cancelled");
       }
       deferredPrompt = null;
       return;
@@ -170,8 +184,15 @@ const heroImageBase64 =
     installedDialog?.showModal();
   });
   tryItNowButton?.addEventListener("click", async () => {
-    tryItNowButton.classList.add("loading");
-    const { tryNow } = await import("./tryNow");
-    tryNow(tryItNowButton);
+    event("tryit_click");
+    try {
+      tryItNowButton.classList.add("loading");
+      const { tryNow } = await import("./tryNow");
+      await tryNow(tryItNowButton);
+      event("tryit_success");
+    } catch (e) {
+      event("tryit_failed");
+      throw e;
+    }
   });
 </script>
