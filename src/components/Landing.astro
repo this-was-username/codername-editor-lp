@@ -109,6 +109,15 @@ const heroImageBase64 =
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredPrompt = event as BeforeInstallPromptEvent;
+
+    // set locale because this guy have not installed PWA yet
+    if (document.documentElement.lang !== "en") {
+      localStorage.setItem(
+        "vscode.nls.languagePackExtensionId",
+        "MS-CEINTL.vscode-language-pack-" + document.documentElement.lang,
+      );
+      localStorage.setItem("vscode.nls.locale", document.documentElement.lang);
+    }
   });
 
   const ua = navigator.userAgent;
