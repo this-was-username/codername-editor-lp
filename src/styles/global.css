@@ -104,6 +104,7 @@ a:focus-visible,
   object-fit: cover;
   object-position: center;
   z-index: -2;
+  pointer-events: none;
 }
 
 .screen-hero::before {
