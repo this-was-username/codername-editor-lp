@@ -131,7 +131,7 @@ if (bits) out += put((acc << (7 - bits)) & 127);
   img.onload = async () => {
     imgElement.src = blobUrl;
     imgElement.onload = () => {
-      // URL.revokeObjectURL(blobUrl);
+      URL.revokeObjectURL(blobUrl);
     };
   };
   img.src = blobUrl;
