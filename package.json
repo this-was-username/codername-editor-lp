@@ -14,7 +14,8 @@
   "license": "ISC",
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "html-minifier-terser": "^8.0.0"
   },
   "private": "true",
   "type": "module"

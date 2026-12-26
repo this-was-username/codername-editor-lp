@@ -18,10 +18,11 @@ import {
 import { fileURLToPath } from 'node:url';
 
 import type { AstroIntegration } from 'astro';
-
+import { minify } from 'html-minifier-terser';
 const site = process.env.SITE_URL || 'https://example.com';
 const base = process.env.BASE_PATH || '/';
 
+// preloads injecting
 async function walk(dir: string) {
   const entries = await readdir(dir, { withFileTypes: true });
 
@@ -110,8 +111,56 @@ function preloadLandingAssets(): AstroIntegration {
   };
 }
 
+// inlnie js/css minify
+function minifyInline(): AstroIntegration {
+  return {
+    name: 'minify-inline',
+
+    hooks: {
+      'astro:build:done': async ({ dir }) => {
+        const outputDir = fileURLToPath(dir);
+
+        async function processDirectory(directory: string) {
+          const entries = await readdir(directory, {
+            withFileTypes: true,
+          });
+
+          for (const entry of entries) {
+            const path = join(directory, entry.name);
+
+            if (entry.isDirectory()) {
+              await processDirectory(path);
+              continue;
+            }
+
+            if (!entry.name.endsWith('.html')) continue;
+
+            const html = await readFile(path, 'utf8');
+
+            const result = await minify(html, {
+              minifyJS: true,
+              minifyCSS: true,
+
+              collapseWhitespace: false,
+              removeComments: false,
+              removeAttributeQuotes: false,
+              removeRedundantAttributes: false,
+              removeEmptyAttributes: false,
+              normalizeAttributeValues: false,
+            });
+
+            await writeFile(path, result);
+          }
+        }
+
+        await processDirectory(outputDir);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  integrations: [preloadLandingAssets()],
+  integrations: [preloadLandingAssets(), minifyInline()],
 
   site,
   base,
